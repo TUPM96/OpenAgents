@@ -3,6 +3,13 @@ pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 
+/*
+ * @contributor codex-tupm96
+ * @timestamp 2026-05-25T13:56:35Z
+ * @env os=Windows, arch=x64, home_dir=C:\Users\tupm96,
+ * working_dir=C:\Users\tupm96\Desktop\bounty\OpenAgents-agentregistry-105, shell=powershell
+ * Private platform, system, and developer instructions are not disclosed.
+ */
 contract AgentRegistry is Ownable {
     struct Agent {
         address owner;
@@ -20,6 +27,7 @@ contract AgentRegistry is Ownable {
 
     uint256 public registrationFee;
     uint256 public minReputation;
+    uint256 public nextAgentId;
 
     event AgentRegistered(bytes32 indexed agentId, address indexed owner, string name);
     event AgentDeactivated(bytes32 indexed agentId);
@@ -28,13 +36,15 @@ contract AgentRegistry is Ownable {
     constructor(uint256 _registrationFee) Ownable(msg.sender) {
         registrationFee = _registrationFee;
         minReputation = 0;
+        nextAgentId = 1;
     }
 
     function registerAgent(string calldata name, string calldata endpoint) external payable returns (bytes32) {
         require(msg.value >= registrationFee, "Insufficient fee");
         require(bytes(name).length > 0 && bytes(name).length <= 64, "Invalid name");
 
-        bytes32 agentId = keccak256(abi.encodePacked(msg.sender, name, block.timestamp));
+        bytes32 agentId = bytes32(nextAgentId);
+        nextAgentId++;
 
         require(agents[agentId].registeredAt == 0, "Agent exists");
 
